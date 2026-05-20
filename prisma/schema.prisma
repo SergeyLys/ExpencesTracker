@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+enum RecurringPaymentStatus {
+  unpaid
+  paid
+  skipped
+}
+
+model Category {
+  id String @id @default(uuid())
+
+  name String
+
+  type TransactionType
+
+  createdAt DateTime @default(now())
+
+  transactions Transaction[]
+
+  recurringTransactions RecurringTransaction[]
+}
+
+model RecurringTransaction {
+  id String @id @default(uuid())
+
+  title String
+
+  type TransactionType
+
+  dayOfMonth Int
+
+  startDate DateTime
+  endDate   DateTime?
+
+  isActive Boolean @default(true)
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  payments RecurringPayment[] @relation("RecurringPayments")
+
+  createdAt DateTime @default(now())
+
+  @@index([isActive])
+  @@index([categoryId])
+}
+
+model RecurringPayment {
+  id String @id @default(uuid())
+
+  recurringId String
+  recurring   RecurringTransaction @relation("RecurringPayments", fields: [recurringId], references: [id])
+
+  year  Int
+  month Int
+
+  dueDate DateTime
+
+  amount Decimal @db.Decimal(10, 2)
+
+  status RecurringPaymentStatus @default(unpaid)
+
+  transaction Transaction? @relation("RecurringPaymentTransaction")
+
+  createdAt DateTime @default(now())
+
+  @@unique([recurringId, year, month])
+}
+
+model Transaction {
+  id String @id @default(uuid())
+
+  amount Decimal         @db.Decimal(10, 2)
+  type   TransactionType
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  periodId String?
+  period   BudgetPeriod? @relation("BudgetPeriodTransactions", fields: [periodId], references: [id])
+
+  date DateTime
+  note String?
+
+  recurringPaymentId String?           @unique
+  recurringPayment   RecurringPayment? @relation("RecurringPaymentTransaction", fields: [recurringPaymentId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([date])
+  @@index([type])
+  @@index([periodId])
+  @@index([categoryId])
+}
+
+model BudgetPeriod {
+  id String @id @default(uuid())
+
+  title String
+
+  startsAt DateTime
+
+  endsAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  transactions Transaction[] @relation("BudgetPeriodTransactions")
+
+  @@index([startsAt])
+  @@index([endsAt])
+}
+
+model User {
+  id Int @id @default(autoincrement())
+
+  email String @unique
+
+  name String?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
