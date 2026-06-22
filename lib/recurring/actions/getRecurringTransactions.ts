@@ -1,8 +1,8 @@
 "use server";
 
-import { Prisma } from "@/app/generated/prisma/client";
 import prisma from "../../prisma";
 import { RecurringTransaction } from "../recurring.types";
+import { normalizeRecurringTransaction } from "../utils/normalizeRecurringTransaction";
 
 export async function getRecurringTransactions(): Promise<{ok: true; data?: RecurringTransaction[]} | {ok: false; error: string, data?: []}> {
 
@@ -22,6 +22,6 @@ export async function getRecurringTransactions(): Promise<{ok: true; data?: Recu
 
 	return {
 		ok: true,
-		data: recurringTransactions,
+		data: recurringTransactions.map(normalizeRecurringTransaction),
 	};
 }

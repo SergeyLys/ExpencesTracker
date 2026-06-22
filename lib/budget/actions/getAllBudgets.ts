@@ -30,7 +30,11 @@ export async function getAllBudgets() {
         ...budget,
         startsAt: budget.startsAt.toLocaleDateString(undefined, opts),
         endsAt: budget.endsAt?.toLocaleDateString(undefined, opts) ?? null,
-      })),
+      })).sort(
+        (a, b) =>
+          new Date(b.startsAt).getTime() -
+          new Date(a.startsAt).getTime(),
+      ),
     };
   } catch (e) {
     console.error("getAllBudgets:", e);

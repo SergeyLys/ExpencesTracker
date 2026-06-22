@@ -8,46 +8,46 @@
  *
  * Requires `DATABASE_URL` in `.env` (same as the app).
  */
-import "dotenv/config";
-import * as fs from "node:fs";
-import * as path from "node:path";
-import * as XLSX from "xlsx";
-import { Prisma, TransactionType } from "../app/generated/prisma/client";
-import prisma from "../lib/prisma";
+import 'dotenv/config';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as XLSX from 'xlsx';
+import { Prisma, TransactionType } from '../app/generated/prisma/client';
+import prisma from '../lib/prisma';
 
-const DEFAULT_FILE = path.join(process.cwd(), "data", "exp_formatted.xlsx");
+const DEFAULT_FILE = path.join(process.cwd(), 'data', 'exp_formatted.xlsx');
 
 /** Raw sheet labels (Russian / mixed) -> normalized English category `name` */
 const CATEGORY_ALIASES: Record<string, string> = {
-  долг: "debt",
-  продукты: "groceries",
-  дом: "home",
-  др: "fun",
-  бенз: "petrol",
-  мойка: "car",
-  аптека: "farmacy",
-  стоматология: "medicine",
-  парковка: "parking",
-  щетка: "electronics",
-  вещи: "clothes",
-  росман: "home",
-  подарок: "gifts",
-  посылки: "delivery",
-  игрушки: "kids",
-  media: "subscriptions",
-  квартира: "rent",
-  налог: "tax_pit",
-  страховка: "insurance",
-  бухгалтер: "accountant service",
-  зал: "sport",
-  пивас: "fun",
-  подарки: "gifts",
-  машина: "car",
-  documents: "documents",
-  undefined: "other",
-  развлечения: "fun",
-  church: "charity",
-  садик: "kids",
+  долг: 'debt',
+  продукты: 'groceries',
+  дом: 'home',
+  др: 'fun',
+  бенз: 'petrol',
+  мойка: 'car',
+  аптека: 'farmacy',
+  стоматология: 'medicine',
+  парковка: 'parking',
+  щетка: 'electronics',
+  вещи: 'clothes',
+  росман: 'home',
+  подарок: 'gifts',
+  посылки: 'delivery',
+  игрушки: 'kids',
+  media: 'subscriptions',
+  квартира: 'rent',
+  налог: 'tax_pit',
+  страховка: 'insurance',
+  бухгалтер: 'accountant service',
+  зал: 'sport',
+  пивас: 'fun',
+  подарки: 'gifts',
+  машина: 'car',
+  documents: 'documents',
+  undefined: 'other',
+  развлечения: 'fun',
+  church: 'charity',
+  садик: 'kids',
 };
 
 type ExcelRow = {
@@ -64,30 +64,30 @@ type PeriodRange = {
 };
 
 function normalizeCategory(raw: unknown): string {
-  const key = String(raw ?? "")
+  const key = String(raw ?? '')
     .trim()
     .toLowerCase();
-  if (!key) return "other";
+  if (!key) return 'other';
   return CATEGORY_ALIASES[key] ?? key;
 }
 
 function parseAmount(value: unknown): number | null {
-  if (value === undefined || value === null || value === "") return null;
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  const n = Number(String(value).replace(/\s/g, "").replace(",", "."));
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  const n = Number(String(value).replace(/\s/g, '').replace(',', '.'));
   return Number.isFinite(n) ? n : null;
 }
 
 function parseDate(value: unknown): Date | null {
-  if (value === undefined || value === null || value === "") return null;
+  if (value === undefined || value === null || value === '') return null;
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
-  if (typeof value === "number" && Number.isFinite(value)) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
     const d = XLSX.SSF.parse_date_code(value);
     if (!d) return null;
     return new Date(Date.UTC(d.y, d.m - 1, d.d));
   }
   const raw = String(value).trim();
-  const [day, month, year] = raw.split(".").map((s) => s.trim());
+  const [day, month, year] = raw.split('.').map((s) => s.trim());
   if (!day || !month || !year) return null;
   const d = Number(day);
   const m = Number(month);
@@ -98,9 +98,11 @@ function parseDate(value: unknown): Date | null {
 }
 
 function isIncomeRow(row: ExcelRow): boolean {
-  return String(row.Type ?? "")
-    .trim()
-    .toLowerCase() === "income";
+  return (
+    String(row.Type ?? '')
+      .trim()
+      .toLowerCase() === 'income'
+  );
 }
 
 function buildPeriodRanges(rows: ExcelRow[]): PeriodRange[] {
@@ -116,13 +118,11 @@ function buildPeriodRanges(rows: ExcelRow[]): PeriodRange[] {
   for (let i = 0; i < incomeDates.length; i++) {
     const startsAt = incomeDates[i];
     const nextStart = incomeDates[i + 1];
-    const endsAt = nextStart
-      ? new Date(nextStart.getTime() - 24 * 60 * 60 * 1000)
-      : null;
+    const endsAt = nextStart ? new Date(nextStart.getTime() - 24 * 60 * 60 * 1000) : null;
 
-    const title = startsAt.toLocaleString("en-US", {
-      month: "long",
-      year: "numeric",
+    const title = startsAt.toLocaleString('en-US', {
+      month: 'long',
+      year: 'numeric',
     });
     ranges.push({ title, startsAt, endsAt });
   }
@@ -148,7 +148,7 @@ async function getOrCreateBudgetPeriods(ranges: PeriodRange[]) {
           ...(range.endsAt !== null ? { endsAt: range.endsAt } : {}),
         },
       });
-    }),
+    })
   );
 
   return created.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
@@ -156,12 +156,10 @@ async function getOrCreateBudgetPeriods(ranges: PeriodRange[]) {
 
 function findPeriodIdForDate(
   date: Date,
-  periods: Array<{ id: string; startsAt: Date; endsAt: Date | null }>,
+  periods: Array<{ id: string; startsAt: Date; endsAt: Date | null }>
 ): string | null {
   const target = date.getTime();
-  const sorted = [...periods].sort(
-    (a, b) => a.startsAt.getTime() - b.startsAt.getTime(),
-  );
+  const sorted = [...periods].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 
   const matches = sorted.filter((p) => {
     const start = p.startsAt.getTime();
@@ -172,7 +170,7 @@ function findPeriodIdForDate(
 
   if (matches.length > 0) {
     return matches.reduce((latest, p) =>
-      p.startsAt.getTime() >= latest.startsAt.getTime() ? p : latest,
+      p.startsAt.getTime() >= latest.startsAt.getTime() ? p : latest
     ).id;
   }
 
@@ -180,7 +178,7 @@ function findPeriodIdForDate(
   if (openPeriods.length === 0) return null;
 
   const latestOpen = openPeriods.reduce((latest, p) =>
-    p.startsAt.getTime() >= latest.startsAt.getTime() ? p : latest,
+    p.startsAt.getTime() >= latest.startsAt.getTime() ? p : latest
   );
 
   if (target >= latestOpen.startsAt.getTime()) {
@@ -190,8 +188,7 @@ function findPeriodIdForDate(
   const closedEnds = sorted
     .map((p) => p.endsAt?.getTime())
     .filter((t): t is number => t !== undefined && t !== null);
-  const lastClosedEnd =
-    closedEnds.length > 0 ? Math.max(...closedEnds) : null;
+  const lastClosedEnd = closedEnds.length > 0 ? Math.max(...closedEnds) : null;
 
   if (lastClosedEnd !== null && target > lastClosedEnd) {
     return latestOpen.id;
@@ -210,7 +207,7 @@ function readAllRows(filePath: string): ExcelRow[] {
     return XLSX.utils.sheet_to_json<ExcelRow>(sheet, {
       defval: undefined,
       raw: false,
-      dateNF: "dd.mm.yyyy",
+      dateNF: 'dd.mm.yyyy',
     });
   });
 }
@@ -218,7 +215,7 @@ function readAllRows(filePath: string): ExcelRow[] {
 async function getOrCreateCategoryId(
   cache: Map<string, string>,
   normalizedName: string,
-  type: TransactionType,
+  type: TransactionType
 ): Promise<string> {
   const cached = cache.get(normalizedName);
   if (cached) return cached;
@@ -239,21 +236,21 @@ async function getOrCreateCategoryId(
 }
 
 const recurringCategories = [
-  "subscriptions",
-  "tax_pit",
-  "tax_zus",
-  "insurance",
-  "accountant service",
-  "rent",
-"phone",
-"apple",
-"youtube",
+  'subscriptions',
+  'tax_pit',
+  'tax_zus',
+  'insurance',
+  'accountant service',
+  'rent',
+  'phone',
+  'apple',
+  'youtube',
 ];
 
 async function main() {
-  const dryRun = process.argv.includes("--dry-run");
-  const fileArg = process.argv.find((a) => a.startsWith("--file="));
-  const filePath = fileArg?.slice("--file=".length) ?? DEFAULT_FILE;
+  const dryRun = process.argv.includes('--dry-run');
+  const fileArg = process.argv.find((a) => a.startsWith('--file='));
+  const filePath = fileArg?.slice('--file='.length) ?? DEFAULT_FILE;
 
   const rows = readAllRows(filePath);
   const categoryCache = new Map<string, string>();
@@ -267,35 +264,32 @@ async function main() {
 
   for (const row of rows) {
     const date = parseDate(row.Date);
-    
+
     const amount = parseAmount(row.Amount);
-    
+
     let categoryName = normalizeCategory(row.Category);
 
-    const transactionType = isIncomeRow(row)
-      ? TransactionType.income
-      : TransactionType.expense;
+    const transactionType = isIncomeRow(row) ? TransactionType.income : TransactionType.expense;
 
     if (transactionType === TransactionType.income) {
-      categoryName = "salary";
+      categoryName = 'salary';
     }
 
-    if (row.Type === "zus") {
-      categoryName = "tax_zus";
+    if (row.Type === 'zus') {
+      categoryName = 'tax_zus';
     }
 
-    if (row.Type === "mobile") {
-      categoryName = "phone";
+    if (row.Type === 'mobile') {
+      categoryName = 'phone';
     }
 
-    if (row.Type === "apple") {
-      categoryName = "apple";
+    if (row.Type === 'apple') {
+      categoryName = 'apple';
     }
 
-    if (row.Type === "youtube") {
-      categoryName = "youtube";
+    if (row.Type === 'youtube') {
+      categoryName = 'youtube';
     }
-
 
     if (date === null || amount === null) {
       skipped.push(row);
@@ -311,18 +305,14 @@ async function main() {
         })),
       ]);
       console.log(
-        `[dry-run] ${date.toISOString().slice(0, 10)} | ${amount} | ${categoryName} | ${transactionType} | period=${periodId ?? "none"}`,
+        `[dry-run] ${date.toISOString().slice(0, 10)} | ${amount} | ${categoryName} | ${transactionType} | period=${periodId ?? 'none'}`
       );
       imported++;
       continue;
     }
 
     try {
-      const categoryId = await getOrCreateCategoryId(
-        categoryCache,
-        categoryName,
-        transactionType
-      );
+      const categoryId = await getOrCreateCategoryId(categoryCache, categoryName, transactionType);
 
       const periodId = findPeriodIdForDate(date, periods);
 
@@ -360,15 +350,14 @@ async function main() {
         const month = date.getMonth() + 1;
 
         const recurringPayment = await prisma.recurringPayment.create({
-            data: {
-              recurringId: recurring.id,
-              year,
-              month,
-              dueDate: new Date(year, month - 1, recurring.dayOfMonth),
-              amount: new Prisma.Decimal(amount.toFixed(2)),
-              status: "unpaid",
-            },
-          });
+          data: {
+            recurringId: recurring.id,
+            year,
+            month,
+            amount: new Prisma.Decimal(amount.toFixed(2)),
+            status: 'unpaid',
+          },
+        });
 
         recurringPaymentId = recurringPayment.id;
       }
@@ -388,14 +377,14 @@ async function main() {
         await prisma.recurringPayment.update({
           where: { id: recurringPaymentId },
           data: {
-            status: "paid",
+            status: 'paid',
           },
         });
       }
 
       imported++;
     } catch (e) {
-      console.error("Row failed:", row, e);
+      console.error('Row failed:', row, e);
       skipped.push(row);
     }
   }
@@ -403,7 +392,7 @@ async function main() {
   console.log(
     dryRun
       ? `Dry run finished: ${imported} rows OK, ${skipped} skipped.`
-      : `Import finished: ${imported} transactions written, ${JSON.stringify(skipped)} skipped.`,
+      : `Import finished: ${imported} transactions written, ${JSON.stringify(skipped)} skipped.`
   );
 }
 

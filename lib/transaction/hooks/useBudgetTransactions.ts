@@ -1,35 +1,27 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import type { BudgetTransaction } from "@/lib/transaction/transactions.types";
-import { useAppStore } from "@/lib/store/budget.store";
+import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import type { BudgetTransaction } from '@/lib/transaction/transactions.types';
+import { useAppStore } from '@/store/AppStore';
 
 type TransactionsResponse = {
   data: BudgetTransaction[];
 };
 
-export function useBudgetTransactions(
-  budgetId: string,
-) {
-  const transactions =
-    useAppStore((s) => s.transactions);
+export function useBudgetTransactions(budgetId: string) {
+  const transactions = useAppStore((s) => s.transactions);
 
-  const setTransactions =
-    useAppStore((s) => s.setTransactions);
+  const setTransactions = useAppStore((s) => s.setTransactions);
 
   const query = useQuery<TransactionsResponse>({
-    queryKey: ["transactions", budgetId],
+    queryKey: ['transactions', budgetId],
 
     queryFn: async () => {
-      const res = await fetch(
-        `/api/budgets/${budgetId}/transactions`,
-      );
+      const res = await fetch(`/api/budgets/${budgetId}/transactions`);
 
       if (!res.ok) {
-        throw new Error(
-          "Failed to load transactions",
-        );
+        throw new Error('Failed to load transactions');
       }
 
       return res.json();

@@ -3,7 +3,6 @@ export type RecurringPayment = {
   recurringId: string;
   year: number;
   month: number;
-  dueDate: Date;
   amount: number;
   status: string;
   createdAt: Date;

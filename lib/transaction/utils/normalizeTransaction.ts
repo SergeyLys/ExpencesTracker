@@ -1,13 +1,8 @@
-import { Prisma } from "@/app/generated/prisma/browser";
-import { budgetInclude } from "@/lib/budget/actions/get-budget-by-id";
-import { BudgetTransaction } from "./transactions.types";
-
-
+import { Prisma } from '@/app/generated/prisma/browser';
+import { BudgetTransaction } from '../transactions.types';
 
 export function normalizeTransaction(
-  tx: Prisma.BudgetPeriodGetPayload<{
-  include: typeof budgetInclude;
-}>["transactions"][number]
+  tx: Prisma.TransactionGetPayload<{ include: { category: true } }>
 ): BudgetTransaction {
   return {
     id: tx.id,

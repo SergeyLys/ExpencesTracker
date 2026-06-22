@@ -9,7 +9,6 @@ export function normalizePayment(
     recurringId: tx.recurringId,
     year: tx.year,
     month: tx.month,
-    dueDate: tx.dueDate,
     amount: tx.amount.toNumber(),
     status: tx.status,
     createdAt: tx.createdAt

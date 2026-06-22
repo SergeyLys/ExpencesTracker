@@ -1,4 +1,4 @@
-import type { BudgetSummary } from "@/lib/budget/calculate-summary";
+import type { BudgetSummary } from '@/lib/budget/utils/calculateSummary';
 
 type BudgetChartProps = {
   summary: BudgetSummary;
@@ -18,12 +18,8 @@ export function BudgetChart({ summary }: BudgetChartProps) {
 
   return (
     <div className="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-6 dark:border-zinc-800 dark:bg-zinc-950/40">
-      <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-        Income vs expenses
-      </h2>
-      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-        Totals for this budget period
-      </p>
+      <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Income vs expenses</h2>
+      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Totals for this budget period</p>
 
       <div className="mt-6 space-y-5">
         <div>

@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
-import { getAllBudgets } from "@/lib/budget/actions/get-all-budgets";
+import { getAllBudgets } from '@/lib/budget/actions/getAllBudgets';
 
 type Context = {
   params: Promise<{
@@ -8,17 +8,11 @@ type Context = {
   }>;
 };
 
-export async function GET(
-  _req: Request,
-  context: Context
-) {
+export async function GET(_req: Request, context: Context) {
   const result = await getAllBudgets();
 
   if (!result.ok) {
-    return NextResponse.json(
-      { error: result.error },
-      { status: 404 }
-    );
+    return NextResponse.json({ error: result.error }, { status: 404 });
   }
 
   return NextResponse.json(result);

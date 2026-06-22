@@ -1,7 +1,7 @@
 import prisma from "../../../lib/prisma";
 
 import { NextResponse, NextRequest } from "next/server";
-import { getCategories } from "@/lib/category/get-all-categories";
+import { getCategories } from "@/lib/category/getCategories";
 
 export async function GET() {
   const result = await getCategories();

@@ -1,27 +1,18 @@
-import { BudgetDetailDTO } from "./budget.types";
+import { BudgetDetailDTO } from './budget.types';
 
 export type BudgetSlice = {
-  allBudgets: BudgetDetailDTO['id'][];
-  currentBudgets: BudgetDetailDTO[];
-
-  setBudgets: (txs: BudgetDetailDTO['id'][]) => void;
-  addBudgets: (tx: BudgetDetailDTO['id']) => void;
-  setCurrentBudgets: (budgets: BudgetDetailDTO[]) => void;
+  allBudgets: BudgetDetailDTO[];
+  currentBudget: BudgetDetailDTO | null;
+  setBudgets: (budgets: BudgetDetailDTO[]) => void;
 };
 
 export const createBudgetSlice = (set: any): BudgetSlice => ({
   allBudgets: [],
-  currentBudgets: [],
-  setBudgets: (budget) => {
-    return set({ budget })
-  },
 
-  addBudgets: (tx) =>
+  currentBudget: null,
+
+  setBudgets: (tx) =>
     set((state: BudgetSlice) => ({
       allBudgets: [tx, ...state.allBudgets],
     })),
-
-  setCurrentBudgets: (budgets) => {
-    return set({ currentBudgets: budgets })
-  },
 });
